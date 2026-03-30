@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Delete Task — ITG{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:60px auto">
+  <div class="detail-card" style="text-align:center;padding:40px">
+    <div style="font-size:40px;margin-bottom:16px">🗑️</div>
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:8px">Delete Task</h2>
+    <p style="color:var(--text-2);margin-bottom:28px">
+      Are you sure you want to delete <strong>"{{ task.title }}"</strong>?<br>
+      This action cannot be undone.
+    </p>
+    <form method="post" style="display:flex;gap:12px;justify-content:center">
+      {% csrf_token %}
+      <a href="{% url 'tasks:detail' task.pk %}" class="btn-outline">Cancel</a>
+      <button type="submit" class="btn-primary" style="background:#DC2626">Delete Task</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

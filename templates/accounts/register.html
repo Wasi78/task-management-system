@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — ITG</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body class="auth-page register-page">
+
+  <div class="auth-card register-card">
+    <h1 class="auth-title register-title">Create your account</h1>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="auth-alert">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:register' %}">
+      {% csrf_token %}
+
+      <!-- Account type -->
+      <div class="field-group">
+        <label class="field-label">Account type</label>
+        <div class="account-type-row">
+          <label class="type-card" id="memberCard">
+            <input type="radio" name="account_type" value="member" checked onchange="selectType('member')">
+            <div class="type-card-inner">
+              <div class="type-card-top">
+                <span class="type-title">Member</span>
+                <span class="type-radio" id="memberRadio"></span>
+              </div>
+              <p class="type-desc">I have skills or expertise and want to join a team</p>
+            </div>
+          </label>
+          <label class="type-card" id="founderCard">
+            <input type="radio" name="account_type" value="founder" onchange="selectType('founder')">
+            <div class="type-card-inner">
+              <div class="type-card-top">
+                <span class="type-title">Founder</span>
+                <span class="type-radio" id="founderRadio"></span>
+              </div>
+              <p class="type-desc">I have an idea or project and need a team</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="field-group">
+        <label class="field-label" for="email">Email</label>
+        <input type="email" name="email" id="email" class="reg-input" placeholder="your@email.com" value="{{ form.email.value|default:'' }}" required>
+        {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+      </div>
+
+      <!-- Password -->
+      <div class="field-group">
+        <label class="field-label" for="password1">Password</label>
+        <input type="password" name="password1" id="password1" class="reg-input" placeholder="Password" required>
+        <p class="field-hint">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Must contain 1 uppercase letter, 1 number, min. 8 characters.
+        </p>
+        {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors.0 }}</span>{% endif %}
+      </div>
+
+      <!-- Confirm password -->
+      <div class="field-group">
+        <label class="field-label" for="password2">Confirm</label>
+        <input type="password" name="password2" id="password2" class="reg-input" placeholder="Confirm password" required>
+        {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors.0 }}</span>{% endif %}
+      </div>
+
+      <button type="submit" class="reg-btn">Sign up</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+  </div>
+
+<script>
+function selectType(type) {
+  const memberCard = document.getElementById('memberCard');
+  const founderCard = document.getElementById('founderCard');
+  const memberRadio = document.getElementById('memberRadio');
+  const founderRadio = document.getElementById('founderRadio');
+
+  if (type === 'member') {
+    memberCard.classList.add('selected');
+    founderCard.classList.remove('selected');
+    memberRadio.classList.add('checked');
+    founderRadio.classList.remove('checked');
+  } else {
+    founderCard.classList.add('selected');
+    memberCard.classList.remove('selected');
+    founderRadio.classList.add('checked');
+    memberRadio.classList.remove('checked');
+  }
+}
+// Init
+document.addEventListener('DOMContentLoaded', () => selectType('member'));
+</script>
+</body>
+</html>
