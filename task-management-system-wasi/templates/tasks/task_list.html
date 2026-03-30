@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tasks — ITG{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Tasks</h1>
+    <p class="page-subtitle">Manage and track your work</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'tasks:create' %}" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Task
+    </a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <form method="get" class="filter-form">
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      <option value="todo" {% if status_filter == 'todo' %}selected{% endif %}>To Do</option>
+      <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+      <option value="review" {% if status_filter == 'review' %}selected{% endif %}>In Review</option>
+      <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Done</option>
+    </select>
+    <select name="priority" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Priority</option>
+      <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>Urgent</option>
+      <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+      <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+    </select>
+    <select name="project" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+        <option value="{{ p.pk }}" {% if project_filter == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<!-- Kanban columns -->
+<div class="kanban-board">
+  {% for col_label, col_tasks, col_status, col_color in columns %}
+  <div class="kanban-col" data-status="{{ col_status }}">
+    <div class="kanban-col-header">
+      <div class="kanban-col-title">
+        <span class="kanban-dot" style="background:{{ col_color }}"></span>
+        {{ col_label }}
+      </div>
+      <span class="kanban-count">{{ col_tasks|length }}</span>
+    </div>
+    <div class="kanban-cards" id="col-{{ col_status }}">
+      {% for task in col_tasks %}
+      <div class="task-card" draggable="true" data-task-id="{{ task.pk }}">
+        <div class="task-card-top">
+          <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+          <a href="{% url 'tasks:edit' task.pk %}" class="task-menu">···</a>
+        </div>
+        <a href="{% url 'tasks:detail' task.pk %}" class="task-title">{{ task.title }}</a>
+        {% if task.project %}
+          <div class="task-project">{{ task.project.name }}</div>
+        {% endif %}
+        <div class="task-card-footer">
+          {% if task.due_date %}
+            <span class="task-due {% if task.due_date < today %}overdue{% endif %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              {{ task.due_date|date:"M d" }}
+            </span>
+          {% endif %}
+          {% if task.assigned_to %}
+            <div class="task-assignee">
+              {% if task.assigned_to.avatar %}
+                <img src="{{ task.assigned_to.avatar.url }}" class="mini-avatar" alt="">
+              {% else %}
+                <div class="mini-avatar-placeholder">{{ task.assigned_to.first_name|first|default:task.assigned_to.email|first|upper }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="kanban-empty">No tasks here</div>
+      {% endfor %}
+    </div>
+    <a href="{% url 'tasks:create' %}?status={{ col_status }}" class="kanban-add-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Task
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/kanban.js' %}"></script>
+{% endblock %}

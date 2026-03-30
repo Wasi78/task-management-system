@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — ITG{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Team Performance Overview</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn-outline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Select Dates
+    </button>
+    <button class="btn-outline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      This Week
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <a href="{% url 'tasks:project_create' %}" class="btn-outline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      New Project
+    </a>
+    <a href="{% url 'tasks:create' %}" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Task
+    </a>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon stat-icon-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <span class="stat-label">Tasks Completed</span>
+    </div>
+    <div class="stat-value">{{ tasks_completed }}</div>
+    <div class="stat-footer {% if tasks_change >= 0 %}positive{% else %}negative{% endif %}">
+      {% if tasks_change >= 0 %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="18 15 12 9 6 15"/></svg>
+        +{{ tasks_change }}%
+      {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg>
+        {{ tasks_change }}%
+      {% endif %}
+      This Week
+    </div>
+    <div class="stat-sparkline">
+      <canvas id="sparkline1" height="50"></canvas>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon stat-icon-orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <span class="stat-label">Hours Logged</span>
+    </div>
+    <div class="stat-value">{{ hours_logged }}</div>
+    <div class="stat-footer {% if hours_change >= 0 %}positive{% else %}negative{% endif %}">
+      {% if hours_change >= 0 %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="18 15 12 9 6 15"/></svg>
+        +{{ hours_change }}%
+      {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg>
+        {{ hours_change }}%
+      {% endif %}
+      This Week
+    </div>
+    <div class="stat-sparkline">
+      <canvas id="sparkline2" height="50"></canvas>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon stat-icon-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <span class="stat-label">Active Projects</span>
+    </div>
+    <div class="stat-value">{{ active_projects }}</div>
+    <div class="stat-footer positive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="18 15 12 9 6 15"/></svg>
+      +33% This Week
+    </div>
+    <div class="stat-sparkline">
+      <canvas id="sparkline3" height="50"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="charts-row">
+  <!-- Productivity Line Chart -->
+  <div class="chart-card chart-card-wide">
+    <div class="chart-card-header">
+      <h2 class="chart-title">Productivity Team</h2>
+      <div class="chart-filter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Monthly
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="productivityChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Workload Donut -->
+  <div class="chart-card chart-card-donut">
+    <div class="chart-card-header">
+      <h2 class="chart-title">Workload Distribution</h2>
+    </div>
+    <div class="donut-wrap">
+      <canvas id="workloadChart"></canvas>
+      <div class="donut-center">
+        <span class="donut-total" id="donutTotal">—</span>
+        <span class="donut-label">Total</span>
+      </div>
+    </div>
+    <div class="donut-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#4285F4"></span>Design</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#5C6BC0"></span>Development</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#34A853"></span>QA</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#EA4335"></span>Marketing</span>
+    </div>
+  </div>
+</div>
+
+<!-- Top Contributors -->
+<div class="section-card">
+  <div class="section-card-header">
+    <h2 class="section-title">Top Contributors</h2>
+    <a href="#" class="see-all">See All</a>
+  </div>
+  <table class="contrib-table">
+    <thead>
+      <tr>
+        <th><input type="checkbox"></th>
+        <th>Profile</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Completed Tasks</th>
+        <th>Hours Logged</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in contributors %}
+      <tr>
+        <td><input type="checkbox"></td>
+        <td>
+          {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" class="contrib-avatar" alt="">
+          {% else %}
+            <div class="contrib-avatar-placeholder">{{ user.first_name|first|default:user.email|first|upper }}</div>
+          {% endif %}
+        </td>
+        <td>
+          <div class="contrib-name">{{ user.full_name }}</div>
+          <div class="contrib-email">{{ user.email }}</div>
+        </td>
+        <td>{{ user.get_role_display|default:"—" }}</td>
+        <td>{{ user.completed }}</td>
+        <td>{{ user.logged|default:0 }}h</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-row">No contributors yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}
