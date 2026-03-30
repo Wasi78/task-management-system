@@ -1,0 +1,4 @@
+venv/
+.env.example
+migrations
+db.sqlite3
